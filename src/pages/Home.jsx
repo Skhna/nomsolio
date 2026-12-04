@@ -30,6 +30,13 @@ export default function Home() {
       </div>
       {listings === null ? (
         <p className="muted">Ачаалж байна…</p>
+      ) : listings.length === 0 && api.mode === 'demo' ? (
+        <div className="empty">
+          <p>Одоогоор зар алга.</p>
+          <button className="btn" onClick={async () => { await api.seedSamples(); setListings(await api.listListings()) }}>
+            Жишээ зар ачаалах (тестэд зориулсан)
+          </button>
+        </div>
       ) : shown.length === 0 ? (
         <p className="empty">Ном олдсонгүй.</p>
       ) : (

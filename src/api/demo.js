@@ -196,6 +196,28 @@ export const demoApi = {
     save(db)
   },
 
+  // Usability тестэд зориулж жишээ зар, зарагчдыг нэмнэ (зөвхөн демо горимд).
+  async seedSamples() {
+    const db = load()
+    const sellers = [
+      { full_name: 'Номин', email: 'nomin@demo.mn', phone: '99001122' },
+      { full_name: 'Тэмүүлэн', email: 'temuulen@demo.mn', phone: '88112233' },
+      { full_name: 'Анужин', email: 'anujin@demo.mn', phone: '95223344' },
+    ].map((x) => db.users.find((u) => u.email === x.email) ?? (db.users.push({ ...x, id: uid(), verified: true, password: '', created_at: now() }), db.users.at(-1)))
+    const samples = [
+      ['Санхүүгийн нягтлан бодох бүртгэл', 'ACC101', 'Сайн', 25000, 'Тэмдэглэлгүй, хавтас нь бага зэрэг элэгдсэн.'],
+      ['Микро эдийн засаг', 'ECON101', 'Шинэвтэр', 30000, 'Нэг л улирал хэрэглэсэн.'],
+      ['Менежментийн үндэс', 'MGT202', 'Дунд', null, 'Маркетингийн номоор солилцмоор байна.'],
+      ['Статистикийн онол', 'STAT201', 'Сайн', 20000, ''],
+      ['Маркетингийн үндэс', 'MKT201', 'Шинэвтэр', null, 'Санхүүгийн номоор солилцоно.'],
+      ['Бизнесийн англи хэл', 'ENG105', 'Муу', 8000, 'Зарим хуудсанд харандаагаар тэмдэглэсэн.'],
+    ]
+    samples.forEach(([title, course_code, condition, price, description], i) => {
+      db.listings.push({ id: uid(), seller_id: sellers[i % 3].id, title, course_code, condition, price, description, photo_url: null, status: 'active', created_at: new Date(Date.now() - (i + 1) * 3600e3).toISOString() })
+    })
+    save(db)
+  },
+
   async reportListing(listingId, reason) {
     const db = load()
     const u = requireUser(db)
